@@ -12,8 +12,8 @@ module spram #(
   output logic [WIDTH-1:0]         drd
 );
 
-  logic [WIDTH-1:0] mem [DEPTH-1:0];
-  
+  logic [WIDTH-1:0] mem [DEPTH-1:0] /* verilator public */; 
+
   always @(posedge clk)
   begin
     if(en)
