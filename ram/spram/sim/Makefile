@@ -1,12 +1,24 @@
-all: compile
+VENV := .venv
+VENV_BIN := $(abspath $(VENV))/bin
+PYTHON := $(VENV_BIN)/python
+VENV_STAMP := $(VENV)/.installed
 
-compile: 
-	verilator -cc --exe --build --trace-fst --trace-structs --trace-max-array 65536 --trace-max-width 100000 -j 0 -CFLAGS "-g -O0" tb.cpp ../spram.sv 
-run:
-	./obj_dir/Vspram
+.DEFAULT_GOAL := run
 
+.PHONY: run
+run: $(VENV_STAMP)
+	$(PYTHON) runner.py
+
+$(VENV_STAMP): requirements.txt
+	python3 -m venv $(VENV)
+	$(PYTHON) -m pip install --upgrade pip
+	$(PYTHON) -m pip install -r requirements.txt
+	@touch $(VENV_STAMP)
+
+.PHONY: clean
 clean:
-	rm -rf ./obj_dir
+	rm -rf sim_build results.xml
 
-show:
-	gtkwave waveform.fst
+.PHONY: cleanall
+cleanall: clean
+	rm -rf $(VENV)
