@@ -10,13 +10,21 @@ def main():
     runner.build(
         sources=[sim_dir.parent / "spram.sv"],
         hdl_toplevel="spram",
-        build_args=["-sv", "--trace", "--trace-fst", "--trace-structs"],
+        build_args=[
+            "-sv",
+            "--trace-fst",
+            "--trace-structs",
+            "--trace-max-array", "65536",
+            "--trace-max-width", "100000",
+        ],
+        waves=True,
         always=True,
     )
 
     runner.test(
         hdl_toplevel="spram",
         test_module="tb",
+        waves=True
     )
 
 if __name__ == "__main__":
