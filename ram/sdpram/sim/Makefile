@@ -22,3 +22,11 @@ clean:
 .PHONY: cleanall
 cleanall: clean
 	rm -rf $(VENV)
+	
+.PHONY: wave_clk_same
+wave_clk_same: 
+	gtkwave ./sim_build/test_same_clock_sequential/dump.fst
+
+.PHONY: wave_clk_diff
+wave_clk_diff: 
+	gtkwave ./sim_build/test_diff_clock_sequential/dump.fst

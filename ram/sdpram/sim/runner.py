@@ -6,6 +6,11 @@ def main():
     sim = os.getenv("SIM", "verilator")
     sim_dir = Path(__file__).resolve().parent
 
+    tests = [
+        "test_same_clock_sequential",
+        "test_diff_clock_sequential"
+    ]
+
     runner = get_runner(sim)
     runner.build(
         sources=[sim_dir.parent / "sdpram.sv"],
@@ -21,11 +26,14 @@ def main():
         always=True,
     )
 
-    runner.test(
-        hdl_toplevel="sdpram",
-        test_module="tb",
-        waves=True
-    )
+    for test in tests:
+        runner.test(
+            hdl_toplevel="sdpram",
+            test_module="tb",
+            testcase=test,
+            test_dir=f"sim_build/{test}",
+            waves=True
+        )
 
 if __name__ == "__main__":
     main()
