@@ -7,7 +7,8 @@ def main():
     sim_dir = Path(__file__).resolve().parent
 
     tests = [
-        "sequential_ram_port_a"
+        "test_same_clock_sequential_a_a",
+        "test_diff_clock_sequential_a_b"        
     ]
 
     runner = get_runner(sim)

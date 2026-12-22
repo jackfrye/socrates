@@ -47,7 +47,14 @@ module tdpram #(
   begin
     if(en_a & ~wr_a)
     begin
-      drd_a <= mem[addr_a];
+      if(en_b & wr_b & (addr_a == addr_b))
+      begin
+        drd_a <= dwr_b;
+      end
+      else
+      begin
+        drd_a <= mem[addr_a];
+      end
     end
   end
 
@@ -55,7 +62,14 @@ module tdpram #(
   begin
     if(en_b & ~wr_b)
     begin
-      drd_b <= mem[addr_b];
+      if(en_a & wr_a & (addr_a == addr_b))
+      begin
+        drd_b <= dwr_a;
+      end
+      else
+      begin
+        drd_b <= mem[addr_b];
+      end
     end
   end
 
