@@ -1,75 +1,50 @@
 module tdpram #(
-  parameter integer DEPTH = 1024,
-  parameter integer WIDTH = 32
+    parameter WIDTH = 32,
+    parameter DEPTH = 1024,
+    parameter ADDR_W = $clog2(DEPTH),
+    parameter RAM_STYLE = "block" // "block", "distributed", "ultra", or "auto"
 ) 
 (
-  input                            clk_a ,
-  input                            rst_a ,
-  input                            wr_a  ,
-  input                            en_a  ,
-  input        [WIDTH-1:0]         dwr_a ,
-  input        [$clog2(DEPTH)-1:0] addr_a,
-  output logic [WIDTH-1:0]         drd_a ,
+  input                      clka   ,
+  input                      ena    ,
+  input                      wea    ,
+  input        [ADDR_W-1:0]  addra  ,  
+  input        [WIDTH-1:0]   dina   ,
+  output logic [WIDTH-1:0]   douta  ,
 
-  input                            clk_b ,
-  input                            rst_b ,
-  input                            wr_b  ,
-  input                            en_b  ,
-  input        [WIDTH-1:0]         dwr_b ,
-  input        [$clog2(DEPTH)-1:0] addr_b,
-  output logic [WIDTH-1:0]         drd_b 
+  input                      clkb   ,
+  input                      enb    ,
+  input                      web    ,
+  input        [ADDR_W-1:0]  addrb  ,  
+  input        [WIDTH-1:0]   dinb   ,
+  output logic [WIDTH-1:0]   doutb  
 );
 
-  genvar g;
+  /* verilator lint_off MULTIDRIVEN */
+  (* ram_style = RAM_STYLE *) reg [WIDTH-1:0] mem [0:DEPTH-1]; 
+  /* verilator lint_on MULTIDRIVEN */
 
-  logic [WIDTH-1:0] mem [DEPTH-1:0] /* verilator public */; 
-
-  always @(posedge clk_a) 
+  always @(posedge clka)
   begin
-    if (en_a & wr_a & en_b & wr_b & (addr_a == addr_b))
+    if(ena)
     begin
-      mem[addr_a] <= 'x; 
-    end 
-    else 
-    begin
-      if(en_a && wr_a)
+      if(wea)
       begin
-        mem[addr_a] <= dwr_a;
+        mem[addra] <= dina;
       end
-      if(en_b && wr_b)
-      begin
-        mem[addr_b] <= dwr_b;
-      end
+      douta <= mem[addra];
     end
   end
-
-  always @(posedge clk_a)
+  
+  always @(posedge clkb)
   begin
-    if(en_a & ~wr_a)
+    if(enb)
     begin
-      if(en_b & wr_b & (addr_a == addr_b))
+      if(web)
       begin
-        drd_a <= dwr_b;
+        mem[addrb] <= dinb;
       end
-      else
-      begin
-        drd_a <= mem[addr_a];
-      end
-    end
-  end
-
-  always @(posedge clk_b)
-  begin
-    if(en_b & ~wr_b)
-    begin
-      if(en_a & wr_a & (addr_a == addr_b))
-      begin
-        drd_b <= dwr_a;
-      end
-      else
-      begin
-        drd_b <= mem[addr_b];
-      end
+      doutb <= mem[addrb];
     end
   end
 

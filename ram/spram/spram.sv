@@ -15,15 +15,15 @@ module spram #(
     output reg  [WIDTH-1:0]  dout
 );
 
-    (* ram_style = RAM_STYLE *) reg [WIDTH-1:0] mem [0:DEPTH-1];
-
-    always @(posedge clk) begin
-        if (en) begin
-            if (we) begin
-                mem[addr] <= din;
-            end
-            dout <= mem[addr]; // READ_FIRST behavior
-        end
-    end
+  (* ram_style = RAM_STYLE *) reg [WIDTH-1:0] mem [0:DEPTH-1];
+  
+  always @(posedge clk) begin
+      if (en) begin
+          if (we) begin
+              mem[addr] <= din;
+          end
+          dout <= mem[addr]; // READ_FIRST behavior
+      end
+  end
 
 endmodule
