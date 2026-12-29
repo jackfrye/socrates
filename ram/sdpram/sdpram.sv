@@ -1,38 +1,41 @@
 module sdpram #(
-  parameter integer DEPTH = 1024,
-  parameter integer WIDTH = 32
+    parameter WIDTH = 32,
+    parameter DEPTH = 1024,
+    parameter ADDR_W = $clog2(DEPTH),
+    parameter RAM_STYLE = "block" // "block", "distributed", "ultra", or "auto"
 ) 
 (
-  input                            rst ,
-
-  input                            clk_a  ,
-  input                            wr_en_a,
-  input        [WIDTH-1:0]         dwr_a  ,
-  input        [$clog2(DEPTH)-1:0] addr_a ,
-
-  input                            clk_b  ,
-  input                            rd_en_b,
-  input        [$clog2(DEPTH)-1:0] addr_b ,
-  output logic [WIDTH-1:0]         drd_b  
+  input                      clka  ,
+  input                      ena   ,
+  input                      wea   ,
+  input        [ADDR_W-1:0]  addra ,  
+  input        [WIDTH-1:0]   din   ,
+      
+  input                      clkb  ,
+  input                      enb   ,
+  input        [ADDR_W-1:0]  addrb ,  
+  output logic [WIDTH-1:0]   dout
 );
 
-  logic [WIDTH-1:0] mem [DEPTH-1:0] /* verilator public */; 
+  (* ram_style = RAM_STYLE *) reg [WIDTH-1:0] mem [0:DEPTH-1];
 
-  always @(posedge clk_a)
+  always @(posedge clka)
   begin
-    if(wr_en_a)
+    if (ena)
     begin
-      mem[addr_a] <= dwr_a;
+      if(wea)
+      begin
+        mem[addra] <= din;
+      end
     end
   end
 
-  always @(posedge clk_b)
+  always @(posedge clkb)
   begin
-    if(rd_en_b)
+    if (enb)
     begin
-      drd_b <= mem[addr_b];
+      dout <= mem[addrb];
     end
   end
-
 
 endmodule
